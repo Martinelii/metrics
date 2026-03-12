@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: metrics-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: metrics
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: sua_senha_forte
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: ./api
+    container_name: metrics-api
+    restart: always
+    depends_on:
+      - postgres
+    environment:
+      POSTGRESHOST: postgres
+      POSTGRESPORT: 5432
+      POSTGRESDATABASE: metrics
+      POSTGRESUSER: postgres
+      POSTGRESPASSWORD: sua_senha_forte
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://api:8080
+    container_name: metrics-frontend
+    restart: always
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
+volumes:
+  postgres_data:
